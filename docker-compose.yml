@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  sea-solver:
+    build:
+      context: ./sea-solver
+    image: sea-solver:local
+    container_name: sea-solver
+    ports:
+      - "8080:8080"
+    # healthcheck is optional; update path to the solver's health endpoint if available
+    # healthcheck:
+    #   test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+    #   interval: 30s
+    #   timeout: 5s
+    #   retries: 5
+    restart: unless-stopped
+
+# Notes:
+# - The app proxy calls VISIR_UPSTREAM_URL + VISIR_UPSTREAM_PATH (default /route)
+# - Make sure your image exposes a GET /route endpoint that accepts:
+#     origin=lon,lat  destination=lon,lat  departure=ISO8601  vessel_class=panamax  key=...
+#   and returns JSON:
+#     { "distance_km": number, "duration_hrs": number, "fuel_kg"?: number,
+#       "geometry": { "type": "LineString", "coordinates": [[lon,lat], ...] } }
+# - After bringing this service up, set:
+#     VISIR_UPSTREAM_URL=http://localhost:8080
+#     VISIR_UPSTREAM_PATH=/route
+#   in logipilot/.env.local, restart Next.js, and the app will start using it.

@@ -1,0 +1,4 @@
+{
+  "text": "Ship 40HC from Rotterdam to New York, CIF, value $100000, 12000 kg, avoid Red Sea, delivery within 20 days",
+  "defaults": { "priority": "balanced" }
+}

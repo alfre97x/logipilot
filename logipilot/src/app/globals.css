@@ -1,0 +1,300 @@
+@import "tailwindcss";
+
+/* Glassmorphism theme tokens */
+:root {
+  --bg-dark: #020617;
+  --bg-glass: rgba(15, 23, 42, 0.8);
+  --accent-1: #6366f1;
+  --accent-2: #22d3ee;
+  --accent-3: #f97316;
+  --border-subtle: rgba(148, 163, 184, 0.45);
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --background: #0b1020;
+  --foreground: #e5e7eb;
+}
+
+/* Tailwind theme bridge */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, #6366f1 0, #0f172a 42%),
+    radial-gradient(circle at bottom right, #ec4899 0, #020617 40%);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+}
+
+/* Layout sanity: ensure width calculations include padding/border */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Core glass containers */
+.app-shell {
+  width: min(1920px, 100% - 40px);
+  min-height: calc(100vh - 40px);
+  height: auto;
+  margin: 12px auto;
+  border-radius: 32px;
+  padding: 18px;
+  background: rgba(15, 23, 42, 0.4);
+  box-shadow:
+    0 28px 80px rgba(15, 23, 42, 0.9),
+    0 0 0 1px rgba(148, 163, 184, 0.35);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 18px;
+  overflow: visible;
+  grid-auto-rows: min-content;
+}
+
+/* Sidebar */
+.sidebar {
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+  background:
+    radial-gradient(circle at top left, rgba(248, 250, 252, 0.16), transparent 60%),
+    rgba(15, 23, 42, 0.9);
+  box-shadow:
+    0 18px 46px rgba(15, 23, 42, 0.95),
+    0 0 0 1px rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.nav-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #9ca3af;
+  margin-bottom: 6px;
+}
+.nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: 999px; font-size: 0.85rem;
+  color: #e5e7eb; cursor: pointer; border: 1px solid transparent;
+  background: rgba(15, 23, 42, 0.85);
+  transition: all 0.18s ease-out;
+}
+.nav-item.active {
+  border-color: rgba(99, 102, 241, 0.95);
+  background:
+    radial-gradient(circle at top left, rgba(248, 250, 252, 0.18), rgba(15, 23, 42, 0.96));
+  box-shadow:
+    0 14px 40px rgba(79, 70, 229, 0.85),
+    0 0 0 1px rgba(129, 140, 248, 0.6);
+}
+
+/* Main area */
+.main {
+  border-radius: var(--radius-xl);
+  padding: 16px 18px 18px;
+  background:
+    radial-gradient(circle at top left, rgba(248, 250, 252, 0.1), transparent 60%),
+    rgba(15, 23, 42, 0.95);
+  box-shadow:
+    0 20px 56px rgba(15, 23, 42, 0.95),
+    0 0 0 1px rgba(148, 163, 184, 0.3);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Topbar */
+.topbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topbar-title {
+  font-size: 0.96rem; font-weight: 500; display: flex; align-items: baseline; gap: 6px;
+}
+.topbar-subtitle { margin-top: 2px; font-size: 0.78rem; color: #9ca3af; }
+
+/* Cards */
+.card {
+  border-radius: var(--radius-lg);
+  padding: 14px 14px 16px;
+  background:
+    radial-gradient(circle at top left, rgba(248, 250, 252, 0.1), transparent 55%),
+    rgba(15, 23, 42, 0.96);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 16px 46px rgba(15, 23, 42, 0.95),
+    0 0 0 1px rgba(15, 23, 42, 0.9);
+}
+
+/* Small UI primitives */
+.tag-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill-soft {
+  padding: 3px 8px; border-radius: 999px; font-size: 0.7rem;
+  background: rgba(15, 23, 42, 1); border: 1px dashed rgba(148, 163, 184, 0.7);
+  color: #9ca3af; display: inline-flex; align-items: center; gap: 6px;
+}
+.primary-btn {
+  padding: 7px 12px; border-radius: 999px; font-size: 0.78rem;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 1px solid rgba(129, 140, 248, 0.9);
+  background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+  color: #e5e7eb; box-shadow: 0 16px 40px rgba(37, 99, 235, 0.8);
+}
+
+/* Grid helpers */
+.content-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
+.composer-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 0.8fr); gap: 14px; }
+
+.content-with-planner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) clamp(320px, 32vw, 480px);
+  gap: 14px;
+  align-items: start;
+  justify-items: stretch;
+  width: 100%;
+  grid-template-areas: "planner-main planner-aside";
+}
+
+.planner-main {
+  grid-column: 1;
+  grid-area: planner-main;
+  min-width: 0;
+}
+
+.planner-aside {
+  border-left: 1px solid #1f2937;
+  background: #0f172a;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 14px; /* offset to avoid touching topbar/shadows */
+  max-height: calc(100vh - 28px);
+  overflow: hidden; /* header fixed; inner content scrolls */
+  border-radius: var(--radius-lg);
+  z-index: 0; /* ensure it doesn't overlay main content */
+  grid-column: 2; /* force right column in the two-column grid */
+  grid-area: planner-aside;
+}
+
+.planner-aside .planner-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #0f172a;
+}
+
+.planner-aside .planner-scroll {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: auto;
+}
+
+/* Map widget placeholder */
+.map-widget {
+  margin-top: 8px; border-radius: 14px; border: 1px solid rgba(31, 41, 55, 1);
+  background: radial-gradient(circle at top, rgba(56, 189, 248, 0.12), #020617);
+  min-height: 420px; height: auto; position: relative; overflow: hidden;
+}
+
+/* Small structural helpers to prevent overlap */
+.main { overflow: visible; }
+
+/* Define commonly used classes referenced by pages */
+.card-header { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; row-gap: 6px; }
+.card-title { font-size: 0.95rem; font-weight: 600; }
+.card-subtitle { font-size: 0.78rem; color: #9ca3af; margin-top: 2px; }
+
+.field-input {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0; /* prevent overflow in grid/flex containers */
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.9);
+  color: #e5e7eb;
+  outline: none;
+}
+.field-input:focus { border-color: rgba(129, 140, 248, 0.8); box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.35) inset; }
+
+.ghost-btn {
+  padding: 7px 12px; border-radius: 999px; font-size: 0.78rem;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  border: 1px dashed rgba(148, 163, 184, 0.55);
+  background: rgba(15, 23, 42, 0.85);
+  color: #e5e7eb;
+}
+
+.section-label { font-size: 0.78rem; color: #9ca3af; margin: 6px 0; }
+
+.actions-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+/* Shipments list rows */
+.mission-row {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+}
+.mission-name { font-size: 0.88rem; font-weight: 500; overflow-wrap: anywhere; }
+
+/* Ensure content grids grow vertically without overlapping */
+.content-grid, .composer-grid {
+  grid-auto-rows: min-content;
+  align-content: start;
+  row-gap: 14px;
+}
+/* Prevent grid children from overflowing their columns */
+.content-grid > *, .composer-grid > *, .mission-row > * { min-width: 0; }
+
+/* Allow form columns to stack nicely at smaller widths */
+.composer-main, .composer-side { display: flex; flex-direction: column; gap: 8px; }
+
+/* Field rows: allow wrapping to avoid input/button overlap */
+.field-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Earlier stack to avoid overlaps on medium widths */
+@media (max-width: 1200px) {
+  .content-with-planner { 
+    grid-template-columns: 1fr; 
+    grid-template-areas: 
+      "planner-main"
+      "planner-aside";
+  }
+  .planner-aside { grid-column: 1; grid-area: planner-aside; }
+  .content-grid, .composer-grid { grid-template-columns: 1fr; }
+  .mission-row { grid-template-columns: 1fr; align-items: start; }
+}
+
+/* Responsive: stack sidebar and content on narrow screens to avoid overlap */
+@media (max-width: 1100px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: sticky;
+    top: 12px;
+    z-index: 20;
+  }
+  .content-grid, .composer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Stack shipment list columns on narrow screens to avoid overlap */
+@media (max-width: 900px) {
+  .mission-row { grid-template-columns: 1fr; align-items: start; }
+}

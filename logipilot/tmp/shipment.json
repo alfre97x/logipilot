@@ -1,0 +1,19 @@
+{
+  "tenantId": "default",
+  "origin": {
+    "name": "Rotterdam",
+    "type": "PORT",
+    "code": "NLRTM",
+    "latitude": 51.9244,
+    "longitude": 4.4777
+  },
+  "destination": {
+    "name": "New York/New Jersey",
+    "type": "PORT",
+    "code": "USNYC",
+    "latitude": 40.6681,
+    "longitude": -74.0451
+  },
+  "modesPreferred": "SEA,ROAD",
+  "priority": "balanced"
+}

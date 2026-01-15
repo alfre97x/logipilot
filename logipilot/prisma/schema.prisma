@@ -1,0 +1,286 @@
+// Prisma schema for LogiPilot MVP (Postgres + PostGIS)
+//
+// Includes core logistics models and NextAuth models.
+// Note: Enable PostGIS on DB: CREATE EXTENSION postgis;
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+//////////////////////////////
+// Enums
+//////////////////////////////
+
+
+//////////////////////////////
+// Core Models
+//////////////////////////////
+
+model Shipment {
+  id               String         @id @default(cuid())
+  tenantId         String
+  reference        String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  originId         String
+  destinationId    String
+  origin           Location       @relation("ShipmentOrigin", fields: [originId], references: [id])
+  destination      Location       @relation("ShipmentDestination", fields: [destinationId], references: [id])
+
+  incoterms        String?
+  commodity        String
+  containerType    String
+  weightKg         Float
+  volumeM3         Float?
+  hazardous        Boolean        @default(false)
+  valueUsd         Float?
+
+  earliestPickup   DateTime?
+  latestDelivery   DateTime?
+
+  modesPreferred   String         // CSV or JSON (SEA,AIR,ROAD with preference)
+  priority         String         // "cost" | "time" | "balanced"
+
+  currency         String         @default("USD")
+  status           String         @default("DRAFT")
+
+  selectedRouteId  String? @unique
+  selectedRoute    RouteOption?   @relation("SelectedRoute", fields: [selectedRouteId], references: [id])
+
+  clientId         String?
+  client           ClientCompany? @relation(fields: [clientId], references: [id])
+
+  routes           RouteOption[]
+  trackingLegs     LegTrackingStatus[]
+  copernicusJobs   CopernicusJob[]
+
+  @@index([tenantId])
+  @@index([status])
+  @@index([clientId])
+}
+
+model Location {
+  id         String  @id @default(cuid())
+  tenantId   String
+  name       String
+  type       String   // PORT/AIRPORT/HUB/GENERIC
+  code      String?   // UN/LOCODE or IATA/ICAO
+  latitude   Float
+  longitude  Float
+
+  // Back-relations (implicit)
+  shipmentOrigins     Shipment[]  @relation("ShipmentOrigin")
+  shipmentDestinations Shipment[] @relation("ShipmentDestination")
+  legOrigins          RouteLeg[]  @relation("LegOrigin")
+  legDestinations     RouteLeg[]  @relation("LegDestination")
+
+  @@index([tenantId])
+  @@index([type])
+  @@index([code])
+}
+
+model RouteOption {
+  id               String     @id @default(cuid())
+  shipmentId       String
+  shipment         Shipment   @relation(fields: [shipmentId], references: [id])
+  label            String
+  index            Int
+  totalCostUsd     Float
+  totalTimeHrs     Float
+  totalDistanceKm  Float
+  riskScore        Float
+  co2Kg            Float?
+  providerNotes    String?
+  isOptimized      Boolean    @default(false)
+  selectedFor      Shipment?  @relation("SelectedRoute")
+  legs             RouteLeg[]
+
+  @@index([shipmentId])
+  @@index([isOptimized])
+}
+
+model RouteLeg {
+  id               String      @id @default(cuid())
+  routeId          String
+  route            RouteOption @relation(fields: [routeId], references: [id])
+
+  mode             String                 // SEA/AIR/ROAD
+  originId         String
+  destinationId    String
+  origin           Location    @relation("LegOrigin", fields: [originId], references: [id])
+  destination      Location    @relation("LegDestination", fields: [destinationId], references: [id])
+
+  carrierName      String?
+  distanceKm       Float
+  durationHrs      Float
+  fuelKg           Float?
+  costUsd          Float
+  riskScore        Float
+
+  geometryWkt      String?
+  geometryGeojson  String?
+  plannedDeparture DateTime?
+  plannedArrival   DateTime?
+
+  @@index([routeId])
+  @@index([mode])
+}
+
+model LegTrackingStatus {
+  id            String   @id @default(cuid())
+  tenantId      String
+  shipmentId    String
+  shipment      Shipment  @relation(fields: [shipmentId], references: [id])
+  legId         String?
+  trackingId    String
+  mode          String
+  lastLat       Float?
+  lastLon       Float?
+  lastSeenAt    DateTime?
+  eta           DateTime?
+  delayMinutes  Int?
+
+  @@index([tenantId])
+  @@index([shipmentId])
+  @@index([mode, lastSeenAt])
+}
+
+model CopernicusJob {
+  id           String   @id @default(cuid())
+  tenantId     String
+  shipmentId   String
+  shipment     Shipment @relation(fields: [shipmentId], references: [id])
+  createdAt    DateTime @default(now())
+  status       String                // REQUESTED, PROCESSING, DONE, ERROR
+  aoiWkt       String
+  timeFrom     DateTime
+  timeTo       DateTime
+  collection   String
+  resultUrl    String?
+
+  @@index([tenantId])
+  @@index([shipmentId])
+  @@index([status])
+}
+
+model ClientCompany {
+  id        String @id @default(cuid())
+  tenantId  String
+  name      String
+  email     String?
+  vatNumber String?
+  address   String?
+  shipments Shipment[]
+
+  @@index([tenantId])
+  @@index([name])
+}
+
+model ProviderLog {
+  id         String   @id @default(cuid())
+  tenantId   String
+  provider   String   // DCSA_OVS, MAERSK_OCS, CMA_CGM_OCS, AIS, OPENSKY, OPENWEATHER, NEWSAPI, HAPAG_LLOYD, etc.
+  requestId  String?
+  status     String
+  latencyMs  Int?
+  createdAt  DateTime @default(now())
+  message    String?
+
+  @@index([tenantId, createdAt])
+  @@index([provider])
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  tenantId    String
+  source      String   // NEWSAPI, HAPAG_LLOYD, CUSTOM_RSS
+  title       String
+  url         String
+  publishedAt DateTime
+  regions     String?  // CSV tags (country codes, ports)
+  ports       String?  // CSV UN/LOCODEs
+  modes       String?  // Relevant modes
+
+  @@index([tenantId, publishedAt])
+  @@index([source])
+}
+
+model Advisory {
+  id          String   @id @default(cuid())
+  tenantId    String
+  source      String   // HAPAG_LLOYD, PORT_AUTHORITY, IHO_NAV
+  title       String
+  url         String
+  publishedAt DateTime
+  severity    String?
+  category    String?  // congestion, strike, weather, regulation
+  locationRef String?  // UN/LOCODE or region
+  summary     String?
+
+  @@index([tenantId, publishedAt])
+  @@index([source])
+  @@index([category])
+}
+
+//////////////////////////////
+// NextAuth Models
+//////////////////////////////
+
+model User {
+  id            String   @id @default(cuid())
+  name          String?
+  email         String?  @unique
+  emailVerified DateTime?
+  image         String?
+  tenantId      String?
+
+  accounts      Account[]
+  sessions      Session[]
+
+  @@index([tenantId])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

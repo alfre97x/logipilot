@@ -1,0 +1,34 @@
+# --- Root ignore rules (monorepo) ---
+# This repo contains:
+# - /logipilot (Next.js app)
+# - /sea-solver (Express service)
+
+# dependencies
+**/node_modules/
+
+# Next.js
+**/.next/
+**/out/
+
+# build artifacts
+**/dist/
+**/build/
+
+# logs
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/.pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# cache
+**/*.tsbuildinfo
+
+# NOTE: we intentionally do NOT ignore .env* at repo root.
+# The /logipilot app has its own .gitignore; we will adjust it to allow
+# committing env files as requested.
+
